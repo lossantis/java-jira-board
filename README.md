@@ -1,80 +1,128 @@
-# Board Docker Setup
+# 🚀 Board --- CLI Jira Engine
 
-This project includes a MySQL container for local development.
+A **CLI-based task board** inspired by Jira/Kanban workflows, built
+with:
 
-## Start Docker
+**Java 25 · Maven · MySQL · Liquibase · JDBC**
 
-Run the database in the background:
+> No Spring. No ORM. Just **pure architecture, domain modeling, and
+> explicit persistence**.
 
-```bash
+------------------------------------------------------------------------
+
+## 🎯 What makes this project strong
+
+-   🧠 **Rich domain model** (no anemic entities)
+-   🔄 **Explicit transactions** (commit / rollback with JDBC)
+-   🧱 **Layered architecture (MVC adapted to CLI)**
+-   🔌 **Port & Adapter style repositories**
+-   🗄️ **Database versioned with Liquibase**
+-   ⚡ **Fast feedback loop (tests + formatting + hooks)**
+
+------------------------------------------------------------------------
+
+## 🧩 Core Features
+
+-   Create boards with strict workflow rules:
+  -   1️⃣ `INITIAL`
+  -   🔄 `PENDING` (one or more)
+  -   ✅ `FINAL`
+  -   ❌ `CANCEL`
+-   Create and manage cards
+-   Move cards across columns
+-   Block / unblock with reasons
+-   Cancel cards
+-   Persist everything in MySQL
+
+------------------------------------------------------------------------
+
+## 🏗️ Architecture Overview
+
+### 🔹 Layers
+
+    View → Controller → Service → Model → Repository → Infrastructure
+
+------------------------------------------------------------------------
+
+### 🔹 Architecture Flow
+
+``` mermaid
+flowchart TD
+    CLI[CLI View]
+    Controller
+    Service
+    Domain[Domain Model]
+    Repo[Repository Interface]
+    JDBC[JDBC Implementation]
+    DB[(MySQL)]
+
+    CLI --> Controller
+    Controller --> Service
+    Service --> Domain
+    Service --> Repo
+    Repo --> JDBC
+    JDBC --> DB
+```
+
+------------------------------------------------------------------------
+
+## 🧠 Domain-Driven Design (Non-Anemic)
+
+Business rules live **inside the model**, not in services.
+
+### Examples:
+
+-   `Board`
+  -   validates structure
+-   `Card`
+  -   owns behavior:
+    -   moveToNext()
+    -   cancel()
+    -   block()
+    -   unblock()
+
+------------------------------------------------------------------------
+
+## 🔄 Runtime Lifecycle
+
+``` mermaid
+sequenceDiagram
+    participant Main
+    participant Liquibase
+    participant Repo
+    participant Service
+    participant Controller
+    participant CLI
+
+    Main->>Liquibase: Run migrations
+    Main->>Repo: Instantiate JDBC repositories
+    Main->>Service: Inject connection + repos
+    Service->>Controller: Provide use cases
+    Controller->>CLI: Expose actions
+    CLI->>User: Interaction loop
+```
+
+------------------------------------------------------------------------
+
+## ▶️ Running Locally
+
+``` bash
 docker compose up -d
+mvn exec:java
 ```
 
-To stop it:
+------------------------------------------------------------------------
 
-```bash
-docker compose down
+## 🧪 Quality Workflow
+
+``` bash
+mvn spotless:apply
+mvn spotless:check
+mvn test
 ```
 
-To stop it and remove the persisted database volume:
+------------------------------------------------------------------------
 
-```bash
-docker compose down -v
-```
+## 💡 TL;DR
 
-## Database Details
-
-- Container: `board-mysql`
-- Image: `mysql:8.4`
-- Host port: `13306`
-- Database: `board`
-- Root user: `root`
-- Root password: `root`
-- Application user: `board`
-- Application password: `board`
-
-## Connect from the Host
-
-Connect as the application user:
-
-```bash
-mysql -h 127.0.0.1 -P 13306 -u board -pboard board
-```
-
-Connect as root:
-
-```bash
-mysql -h 127.0.0.1 -P 13306 -u root -proot
-```
-
-## Connect from Inside the Container
-
-Connect as the application user:
-
-```bash
-docker exec -it board-mysql mysql -u board -pboard board
-```
-
-Connect as root:
-
-```bash
-docker exec -it board-mysql mysql -u root -proot
-```
-
-## Initialization
-
-When the container starts for the first time, Docker runs the SQL scripts in `docker/mysql/init/`.
-
-The current initialization script:
-
-1. Creates the `board` database.
-2. Creates the `board` user with password `board`.
-3. Grants the user full access to the `board` database.
-4. Grants `SELECT (User, Host)` on `mysql.user` to `board`.
-
-If you change the initialization script after the volume has already been created, recreate the database volume to run the script again:
-
-```bash
-docker compose down -v
-docker compose up -d
-```
+This is a **backend architecture showcase disguised as a CLI app**.
