@@ -1,0 +1,156 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1-create-boards
+      author: hugo santos
+      changes:
+        - createTable:
+            tableName: boards
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 2-create-board-columns
+      author: hugo santos
+      changes:
+        - createTable:
+            tableName: board_columns
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: board_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: position
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: kind
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: board_columns
+            baseColumnNames: board_id
+            referencedTableName: boards
+            referencedColumnNames: id
+            constraintName: fk_board_columns_board
+            onDelete: CASCADE
+
+  - changeSet:
+      id: 3-create-cards
+      author: hugo santos
+      changes:
+        - createTable:
+            tableName: cards
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: title
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(1000)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: board_column_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: blocked
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+
+        - addForeignKeyConstraint:
+            baseTableName: cards
+            baseColumnNames: board_column_id
+            referencedTableName: board_columns
+            referencedColumnNames: id
+            constraintName: fk_cards_board_column
+            onDelete: CASCADE
+
+  - changeSet:
+      id: 4-create-card-blocks
+      author: hugo santos
+      changes:
+        - createTable:
+            tableName: card_blocks
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: card_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: block_reason
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unblock_reason
+                  type: VARCHAR(255)
+              - column:
+                  name: blocked_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: unblocked_at
+                  type: TIMESTAMP
+
+        - addForeignKeyConstraint:
+            baseTableName: card_blocks
+            baseColumnNames: card_id
+            referencedTableName: cards
+            referencedColumnNames: id
+            constraintName: fk_card_blocks_card
+            onDelete: CASCADE
