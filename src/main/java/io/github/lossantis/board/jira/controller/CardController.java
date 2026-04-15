@@ -25,11 +25,11 @@ public class CardController {
         cardService.blockCard(boardId, cardId, reason);
     }
 
-    public void unblockCard(Long cardId, String reason) throws Exception {
-        cardService.unblockCard(cardId, reason);
+    public void unblockCard(Long boardId, Long cardId, String reason) throws Exception {
+        cardService.unblockCard(boardId, cardId, reason);
     }
 
-    public Card getCard(Long cardId) throws Exception {
-        return cardService.findById(cardId);
+    public Card getCard(Long boardId, Long cardId) throws Exception {
+        return cardService.findById(boardId, cardId);
     }
 }

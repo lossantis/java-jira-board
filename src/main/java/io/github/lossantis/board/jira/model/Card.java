@@ -1,13 +1,11 @@
 package io.github.lossantis.board.jira.model;
 
 import io.github.lossantis.board.jira.exception.DomainException;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
 
 @Getter
-@AllArgsConstructor
 public class Card {
 
     private Long id;
@@ -16,6 +14,17 @@ public class Card {
     private LocalDateTime createdAt;
     private Long boardColumnId;
     private boolean blocked;
+
+    public Card(Long id, String title, String description, LocalDateTime createdAt, Long boardColumnId, boolean blocked) {
+        this.id = id;
+        this.title = requireText(title, "Card title is required");
+        this.description = requireText(description, "Card description is required");
+        this.createdAt = createdAt;
+        this.boardColumnId = boardColumnId;
+        this.blocked = blocked;
+
+        validateState();
+    }
 
     public void block(BoardColumn currentColumn) {
         if (blocked) {
@@ -72,5 +81,23 @@ public class Card {
         }
 
         this.boardColumnId = board.getCancelColumn().getId();
+    }
+
+    private void validateState() {
+        if (createdAt == null) {
+            throw new DomainException("Card creation date is required");
+        }
+
+        if (boardColumnId == null) {
+            throw new DomainException("Card column is required");
+        }
+    }
+
+    private static String requireText(String value, String message) {
+        if (value == null || value.isBlank()) {
+            throw new DomainException(message);
+        }
+
+        return value;
     }
 }

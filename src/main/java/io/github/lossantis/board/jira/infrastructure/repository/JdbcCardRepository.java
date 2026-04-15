@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Optional;
 
@@ -30,7 +31,9 @@ public class JdbcCardRepository implements CardRepository {
             ps.executeUpdate();
 
             try (var keys = ps.getGeneratedKeys()) {
-                keys.next();
+                if (!keys.next()) {
+                    throw new SQLException("Card id was not generated");
+                }
                 return keys.getLong(1);
             }
         }
@@ -51,7 +54,10 @@ public class JdbcCardRepository implements CardRepository {
             ps.setLong(4, card.getBoardColumnId());
             ps.setBoolean(5, card.isBlocked());
             ps.setLong(6, card.getId());
-            ps.executeUpdate();
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("Card not found for update");
+            }
         }
     }
 

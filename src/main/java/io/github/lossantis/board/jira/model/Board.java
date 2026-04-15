@@ -28,14 +28,13 @@ public class Board {
             throw new DomainException("Board name is required");
         }
 
-        if (columns == null || columns.size() < 4) {
-            throw new DomainException("Board must have at least 4 columns");
+        if (columns == null || columns.size() < 3) {
+            throw new DomainException("Board must have at least 3 columns");
         }
 
         long initialCount = columns.stream().filter(BoardColumn::isInitialColumn).count();
         long finalCount = columns.stream().filter(BoardColumn::isFinalColumn).count();
         long cancelCount = columns.stream().filter(BoardColumn::isCancelColumn).count();
-        long pendingCount = columns.stream().filter(BoardColumn::isPendingColumn).count();
 
         if (initialCount != 1) {
             throw new DomainException("Board must have exactly one INITIAL column");
@@ -47,10 +46,6 @@ public class Board {
 
         if (cancelCount != 1) {
             throw new DomainException("Board must have exactly one CANCEL column");
-        }
-
-        if (pendingCount < 1) {
-            throw new DomainException("Board must have at least one PENDING column");
         }
 
         if (!columns.get(0).isInitialColumn()) {
@@ -94,5 +89,11 @@ public class Board {
                 .filter(c -> c.getPosition() == currentColumn.getPosition() + 1)
                 .findFirst()
                 .orElseThrow(() -> new DomainException("Next column not found"));
+    }
+
+    public boolean hasColumn(Long columnId) {
+        return columns.stream()
+                .map(BoardColumn::getId)
+                .anyMatch(columnId::equals);
     }
 }

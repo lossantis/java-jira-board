@@ -107,7 +107,7 @@ public class BoardMenu {
         System.out.println("Motivo do desbloqueio:");
         String reason = scanner.next();
 
-        cardController.unblockCard(cardId, reason);
+        cardController.unblockCard(boardId, cardId, reason);
         System.out.println("Card desbloqueado");
     }
 
@@ -115,7 +115,7 @@ public class BoardMenu {
         System.out.println("Id do card:");
         Long cardId = Long.parseLong(scanner.next().trim());
 
-        var card = cardController.getCard(cardId);
+        var card = cardController.getCard(boardId, cardId);
 
         System.out.println("Card id: " + card.getId());
         System.out.println("Título: " + card.getTitle());

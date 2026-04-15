@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -40,7 +41,10 @@ public class JdbcCardBlockRepository implements CardBlockRepository {
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setString(1, reason);
             ps.setLong(2, cardId);
-            ps.executeUpdate();
+
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No active block found for card");
+            }
         }
     }
 
